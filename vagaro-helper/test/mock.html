@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Vagaro check-in mock</title>
+<!-- Same structure and class names as Vagaro's calendar popup and check-in window (read 2026-12-23), invented names.
+     The "selected" class on a toggle is a guess: Vagaro's own was not observed. -->
+<style>.vg-modal-content{margin:80px auto;width:420px;border:1px solid #999;padding:16px}.row{display:flex}.ml-auto{margin-left:auto}.on{background:#1f6f43;color:#fff}</style>
+<div id="app"></div>
+<script>
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Detroit',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const fmt=o=>new Date(day+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',...o});const wd=fmt({weekday:'short'});
+window.when=`${wd}, ${fmt({month:'short',day:'numeric',year:'numeric'})} - 6:00 PM`; // set to another date to try "not today"
+const db={['day:'+day]:{date:day,savedAt:Date.now(),classes:[
+ {slotId:'s1',label:wd+' 6-7:00pm',title:'Whips',people:[{key:'1',name:'Ana Reyes'},{key:'2',name:'Ben K'},{key:'3',name:'Walk In'},{key:'5',name:'Eve Stone'}]},
+ {slotId:'s2',label:wd+' 7:00pm',title:'Turns',people:[]}]}};
+window.chrome={storage:{local:{get:async()=>structuredClone(db),set:async o=>void Object.assign(db,o)}}};
+window.db=db;window.applied=[];
+const app=document.getElementById('app');const roster=['Ana Reyes','Ben Kowalski','Cy Young','Eve Stone'];let state={};
+const menu=()=>{app.innerHTML=`<div class="cal-context-menu"><div class="contextMenu-header"><div>4</div><div><div>Advanced West Coast Swing</div><div>with Teacher</div><div>${window.when}</div></div></div><ul><li id="ci"><div>Check In</div><div>Take roll and check in attendees.</div></li></ul></div>`;ci.onclick=()=>setTimeout(open_,300)};
+const open_=()=>{app.innerHTML=`<div class="vg-modal-content"><div class="vg-modal-title" id="vg-popup-title-GroupCheckInAttendeePopup">Check-In Attendees</div><button id="all">Check-In All</button>${roster.map((n,i)=>`<div class="row"><div><div class="vg-avatar">XX</div></div><div>${n}</div><div class="ml-auto"><div class="vg-btn-toggle-wrap"><button class="vg-btn-left ${state[i]==='n'?'on':''}" data-i="${i}" data-v="n">No-Show</button><button class="vg-btn-right ${state[i]==='c'?'on':''}" data-i="${i}" data-v="c">Check-In</button></div></div></div>`).join('')}<button id="cancel">Cancel</button><button id="apply">Apply</button></div>`;
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{state[b.dataset.i]=state[b.dataset.i]===b.dataset.v?'':b.dataset.v;open_()});cancel.onclick=()=>{state={};menu()};apply.onclick=()=>{applied.push({...state});menu()}};
+menu();
+</script>
+<script src="../match.js"></script><script src="../vagaro.js"></script>
