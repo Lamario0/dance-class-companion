@@ -2,6 +2,12 @@
 
 Dated log of confirmed decisions. Don't re-decide what is logged here.
 
+## 2026-12-24 - Vagaro helper
+
+- Unpacked Chrome extension (`vagaro-helper/`) compares QR check-ins with Vagaro's check-in window, as a second opinion on the front desk. It marks students; the admin presses Apply.
+- Classes are matched by day and start time (read from the slot label), not chosen by hand.
+- Only the current studio day is checked.
+
 ## 2026-11-17 - Attendance kickoff
 
 - Goal: headcount per class, student progress, and (later) progress toward levels. Not passes/payments.

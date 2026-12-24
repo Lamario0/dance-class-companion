@@ -15,6 +15,7 @@ import {
 import { useSyllabus } from '../../services/useSyllabus';
 import { subscribeAllLevels, useDanceIndex, type Levels } from '../../services/levelsService';
 import { aboveLevel } from '../../services/levels';
+import { helperDay, sendDayToHelper, watchHelper } from '../../services/vagaroHelper';
 
 interface Account { uid: string; name: string; email: string }
 type Person = { kind: 'account'; uid: string; name: string; sub: string } | { kind: 'guest'; id: string; name: string };
@@ -59,6 +60,10 @@ export const ClassAttendancePage: React.FC = () => {
   const [renaming, setRenaming] = useState<Guest | null>(null);
   const [levels, setLevels] = useState<Record<string, Levels>>({});
   const [newName, setNewName] = useState('');
+  // Vagaro helper extension: present in this browser, and the last day it saved.
+  const [helper, setHelper] = useState(false);
+  const [helperSaved, setHelperSaved] = useState('');
+  const [rowsDate, setRowsDate] = useState(''); // the day `rows` belongs to
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -75,7 +80,7 @@ export const ClassAttendancePage: React.FC = () => {
     if (!isAdmin) return;
     setRows(null);
     setFailed(false);
-    return subscribeCheckinsOn(date, setRows, e => { console.error('checkins', e); setFailed(true); });
+    return subscribeCheckinsOn(date, r => { setRows(r); setRowsDate(date); }, e => { console.error('checkins', e); setFailed(true); });
   }, [isAdmin, date, attempt]);
 
   // The accounts list loads the first time the add sheet opens.
@@ -113,10 +118,20 @@ export const ClassAttendancePage: React.FC = () => {
         ...g,
         title: first?.title || g.title,
         label: first?.slotLabel || g.label,
+        labelNow: g.label,
         people: [...g.people].sort((a, b) => nameOf(a).localeCompare(nameOf(b))),
       };
     });
   }, [slots, rows, guestName, syllabus]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => (isAdmin ? watchHelper(() => setHelper(true), setHelperSaved) : undefined), [isAdmin]);
+  // Keep the helper's copy of today current while this page is open (every new scan re-sends it).
+  // It only checks today's classes, so other days aren't sent.
+  // Right after a day change `rows` is still the old day's: wait for this day's.
+  useEffect(() => {
+    if (!isAdmin || !helper || !groups || date !== today || rowsDate !== date) return;
+    sendDayToHelper(helperDay(date, groups, nameOf));
+  }, [isAdmin, helper, groups, rowsDate, date, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isAdmin) {
     return <div className="card mx-auto max-w-md"><EmptyState doodle="swirl" title="Admins only." body="This page is for studio admins." /></div>;
@@ -249,6 +264,7 @@ export const ClassAttendancePage: React.FC = () => {
         <p className="w-full px-1 text-[15px] text-text-mid">
           {date === today ? 'Today · ' : ''}{dayLabel(date)}
           {rows && <> · <span className="font-semibold text-text-hi">{total} checked in</span></>}
+          {helper && helperSaved === date && <> · Ready in the Vagaro helper</>}
         </p>
         {date !== today && (
           <button type="button" onClick={() => setDate(today)} className="btn-secondary press min-h-11">Back to today</button>

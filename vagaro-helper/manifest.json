@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Dance Class Companion: Vagaro helper",
+  "version": "0.1.0",
+  "description": "Compares QR check-ins with Vagaro's class check-in list and marks the students the front desk missed. You press Apply.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    { "matches": ["https://danceclasscompanion.com/*"], "js": ["bridge.js"], "run_at": "document_start" },
+    { "matches": ["https://*.vagaro.com/merchants/*"], "js": ["match.js", "vagaro.js"], "run_at": "document_idle" }
+  ]
+}
